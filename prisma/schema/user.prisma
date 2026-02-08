@@ -1,0 +1,106 @@
+model User {
+    id                 String         @id @default(uuid())
+    firstName          String?
+    lastName           String?
+    email              String         @unique
+    profileImage       String?        @default("")
+    location_lng       Float?
+    location_lat       Float?
+    city               String
+    phone              String?
+    isDeleted          Boolean        @default(false)
+    fcmTokens          String[]
+    stripe_customer_id String?        @unique
+    role               USER_ROLE_ENUM @default(USER)
+
+    passwordHashed    String
+    isAgreeWithTerms  Boolean @default(true)
+    isAccountVerified Boolean @default(false)
+
+    createdAt     DateTime        @default(now())
+    updatedAt     DateTime        @updatedAt
+    expiredTokens ExpiredTokens[]
+    otps          OTP[] // Added relation link
+
+    // weeklyTemplates WeeklyTemplate[]
+    notifications Notification[]
+
+    dayOfWeek Int? // 0 (Sunday) to 6 (Saturday)
+    startTime String? // e.g., "09:00"
+    endTime   String? // e.g., "17:00"
+    auditLogs AuditLog[]
+
+    @@index([email])
+    @@index([role])
+    @@index([isAccountVerified])
+    @@map("users")
+}
+
+model OTP {
+    id         String     @id @default(uuid())
+    identifier String // Replaces 'email' to support phone/email flexibility
+    codeHash   String // Store hashed code, not plain text
+    purpose    OtpPurpose // Enum to track why the OTP was sent
+    channel    OtpChannel // Enum for EMAIL, SMS, etc.
+
+    attempts   Int       @default(0)
+    expiresAt  DateTime
+    consumedAt DateTime? // Track when it was used/invalidated
+
+    ipAddress String?
+    userAgent String?
+
+    userId String? // Optional if sending OTP to non-users (like guest signup)
+    user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([identifier])
+    @@index([expiresAt])
+    @@index([identifier, consumedAt])
+    @@map("otps")
+}
+
+model ExpiredTokens {
+    id        String        @id @default(uuid())
+    userId    String
+    token     String
+    expiresAt DateTime
+    isRevoked Boolean       @default(false)
+    tokenType TokenTypeEnum
+    revokedAt DateTime?
+    createdAt DateTime      @default(now())
+    updatedAt DateTime      @updatedAt
+    user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([token])
+    @@index([userId])
+    @@index([expiresAt])
+    @@index([token, expiresAt])
+    @@map("expired_tokens")
+}
+
+enum TokenTypeEnum {
+    ACCESS
+    REFRESH
+    PASSWORD_RESET
+}
+
+enum USER_ROLE_ENUM {
+    USER
+    SUPER_ADMIN
+    PROFESSIONAL
+}
+
+enum OtpChannel {
+    EMAIL
+    SMS
+    WHATSAPP
+}
+
+enum OtpPurpose {
+    VERIFY_EMAIL
+    PASSWORD_RESET
+    LOGIN
+}

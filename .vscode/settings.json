@@ -1,0 +1,21 @@
+{
+  "typescript.tsdk": "node_modules\\typescript\\lib",
+  "cSpell.words": [
+    "bunx",
+    "CONIGLIO",
+    "CRICETO",
+    "FURETTO",
+    "GATTO",
+    "kalippa",
+    "moviebox",
+    "otps",
+    "PAPPAGALLO",
+    "RETTILE",
+    "TARTARUGA"
+  ],
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "always",
+    "source.removeUnusedImports": "always",
+    "source.sortImports": "always"
+  }
+}

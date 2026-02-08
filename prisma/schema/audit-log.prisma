@@ -1,0 +1,34 @@
+model AuditLog {
+    id Int @id @default(autoincrement())
+
+    action   AuditAction
+    entity   String
+    entityId Int?
+
+    userId String?
+    user   User?   @relation(fields: [userId], references: [id])
+
+    oldValue Json?
+    newValue Json?
+    details  String?
+
+    ipAddress String?
+    userAgent String?
+
+    createdAt DateTime @default(now())
+
+    @@index([userId])
+    @@index([action])
+    @@index([entity, entityId])
+    @@index([createdAt])
+}
+
+enum AuditAction {
+    CREATE
+    UPDATE
+    DELETE
+    LOGIN
+    LOGOUT
+    PASSWORD_CHANGE
+    ROLE_CHANGE
+}

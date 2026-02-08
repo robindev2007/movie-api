@@ -1,0 +1,23 @@
+model Notification {
+    id     Int     @id @default(autoincrement())
+    userId String?
+    user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    title    String // Added for push/email headers
+    message  String
+    type     String // e.g., "PET_REMINDER", "APPOINTMENT", "SYSTEM_UPDATE"
+    priority String @default("LOW") // LOW, MEDIUM, HIGH
+
+    // JSON metadata to store related entity IDs (e.g., { "petId": "123" })
+    metadata Json?
+
+    isRead        Boolean @default(false)
+    isForAllUsers Boolean @default(false)
+    isForAdmins   Boolean @default(false)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([userId])
+    @@map("notifications")
+}
